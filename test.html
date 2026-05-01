@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>About Us — City Group of Colleges</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --dark: #080C14;
+    --charcoal: #0F1520;
+    --mid: #1C2333;
+    --text: #E2E8F5;
+    --muted: #7A8AA0;
+    --cream: #EAF0FF;
+    --accent: #4A7FD4;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  .cursor {
+    position: fixed; width:10px; height:10px;
+    background: var(--gold); border-radius:50%;
+    pointer-events:none; z-index:9999;
+    transform: translate(-50%,-50%);
+    transition: width .2s, height .2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed; width:34px; height:34px;
+    border: 1px solid rgba(201,168,76,.5); border-radius:50%;
+    pointer-events:none; z-index:9998;
+    transform: translate(-50%,-50%);
+    transition: left .08s, top .08s;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    padding: 24px 64px;
+    display: flex; align-items:center; justify-content:space-between;
+    backdrop-filter: blur(12px);
+    background: rgba(8,12,20,.75);
+    border-bottom: 1px solid rgba(201,168,76,.08);
+  }
+  .nav-brand { display:flex; align-items:center; gap:14px; }
+  .nav-emblem {
+    width:42px; height:42px; border-radius:50%;
+    border: 1.5px solid var(--gold);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cormorant Garamond',serif;
+    font-size:1rem; color:var(--gold); font-weight:600;
+    background: rgba(201,168,76,.07);
+    flex-shrink:0;
+  }
+  .nav-name {
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.15rem; font-weight:400; letter-spacing:.08em;
+    color:var(--text);
+    line-height:1.2;
+  }
+  .nav-name span { display:block; font-size:.6rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); }
+  .nav-links { display:flex; gap:32px; list-style:none; }
+  .nav-links a {
+    font-size:.72rem; letter-spacing:.15em; text-transform:uppercase;
+    color: var(--muted); text-decoration:none; transition: color .3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    padding: 10px 28px; border: 1px solid var(--gold);
+    color:var(--gold); font-size:.7rem; letter-spacing:.15em;
+    text-transform:uppercase; text-decoration:none;
+    transition: background .3s, color .3s;
+  }
+  .nav-cta:hover { background:var(--gold); color:var(--dark); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: flex-end;
+    padding: 0 64px 100px;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse 70% 55% at 75% 25%, rgba(74,127,212,.09) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 70% at 15% 75%, rgba(201,168,76,.06) 0%, transparent 55%),
+      linear-gradient(170deg, #080C14 0%, #0A1020 100%);
+  }
+  .hero-dots {
+    position:absolute; inset:0; overflow:hidden;
+    background-image: radial-gradient(circle, rgba(201,168,76,.12) 1px, transparent 1px);
+    background-size: 50px 50px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+  }
+  .hero-badge {
+    position:absolute; top:140px; right:64px;
+    width:130px; height:130px; border-radius:50%;
+    border: 1px solid rgba(201,168,76,.25);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background: rgba(201,168,76,.04);
+    animation: spin 30s linear infinite;
+  }
+  .hero-badge-inner {
+    text-align:center;
+    animation: spin 30s linear infinite reverse;
+  }
+  .hero-badge-year {
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.8rem; color:var(--gold); line-height:1;
+  }
+  .hero-badge-label { font-size:.55rem; letter-spacing:.2em; color:var(--muted); text-transform:uppercase; }
+  @keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+
+  .hero-watermark {
+    position:absolute; bottom:-20px; right:-20px;
+    font-family:'Cormorant Garamond',serif;
+    font-size:22vw; font-weight:300; line-height:1;
+    color:rgba(201,168,76,.03); pointer-events:none; user-select:none;
+    white-space:nowrap;
+  }
+  .hero-content { position:relative; max-width:680px; }
+  .hero-eyebrow {
+    display:inline-flex; align-items:center; gap:14px;
+    font-size:.68rem; letter-spacing:.3em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:28px;
+    padding: 8px 20px; border:1px solid rgba(201,168,76,.2);
+    background: rgba(201,168,76,.05);
+  }
+  .hero-title {
+    font-family:'Cormorant Garamond',serif;
+    font-size: clamp(3rem, 6.5vw, 6.5rem);
+    font-weight:300; line-height:1.05; margin-bottom:28px;
+  }
+  .hero-title em { font-style:italic; color:var(--gold); }
+  .hero-desc {
+    font-size:.95rem; line-height:1.85; color:var(--muted);
+    max-width:520px; margin-bottom:48px;
+  }
+  .hero-actions { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  .btn-primary {
+    display:inline-flex; align-items:center; gap:12px;
+    padding: 14px 36px;
+    background: var(--gold); color: var(--dark);
+    font-size:.72rem; letter-spacing:.18em; text-transform:uppercase;
+    text-decoration:none; font-weight:500;
+    transition: background .3s, transform .2s;
+  }
+  .btn-primary:hover { background:var(--gold-light); transform:translateY(-2px); }
+  .btn-outline {
+    display:inline-flex; align-items:center; gap:12px;
+    padding: 14px 36px;
+    border: 1px solid rgba(255,255,255,.15); color: var(--text);
+    font-size:.72rem; letter-spacing:.18em; text-transform:uppercase;
+    text-decoration:none;
+    transition: border-color .3s, color .3s;
+  }
+  .btn-outline:hover { border-color:var(--gold); color:var(--gold); }
+
+  /* ── MARQUEE ── */
+  .marquee-wrap {
+    background: var(--gold); padding:14px 0; overflow:hidden;
+    display:flex; gap:0;
+  }
+  .marquee-track {
+    display:flex; gap:0; animation: marquee 18s linear infinite;
+    white-space:nowrap;
+  }
+  .marquee-item {
+    font-size:.68rem; letter-spacing:.25em; text-transform:uppercase;
+    color:var(--dark); padding:0 40px; font-weight:500;
+  }
+  .marquee-sep { color:rgba(0,0,0,.3); padding:0 4px; }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* ── STATS ── */
+  .stats {
+    background: var(--charcoal);
+    display: grid; grid-template-columns: repeat(4,1fr);
+    border-bottom: 1px solid rgba(201,168,76,.1);
+  }
+  .stat-item {
+    padding: 52px 40px; text-align:center;
+    position:relative; transition: background .3s;
+  }
+  .stat-item:hover { background:rgba(201,168,76,.04); }
+  .stat-item + .stat-item { border-left:1px solid rgba(201,168,76,.1); }
+  .stat-num {
+    font-family:'Cormorant Garamond',serif;
+    font-size:3.2rem; font-weight:300; color:var(--gold); line-height:1;
+  }
+  .stat-label {
+    font-size:.68rem; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--muted); margin-top:10px;
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: 110px 64px; }
+  .section-tag {
+    font-size:.65rem; letter-spacing:.35em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:16px;
+  }
+  .section-title {
+    font-family:'Cormorant Garamond',serif;
+    font-size: clamp(2.2rem,4.5vw,4rem);
+    font-weight:300; line-height:1.1;
+  }
+  .section-title em { font-style:italic; color:var(--gold); }
+  .gold-line { width:56px; height:1.5px; background:var(--gold); margin:28px 0; }
+
+  /* ── ABOUT SPLIT ── */
+  .about-split {
+    display:grid; grid-template-columns:1fr 1fr; gap:90px; align-items:center;
+  }
+  .about-text p {
+    font-size:.9rem; line-height:1.95; color:var(--muted); margin-bottom:18px;
+  }
+  .about-highlights {
+    display:grid; grid-template-columns:1fr 1fr; gap:1px;
+    background:rgba(201,168,76,.12); margin-top:40px;
+    border:1px solid rgba(201,168,76,.12);
+  }
+  .highlight-box {
+    padding:24px; background:var(--charcoal);
+    display:flex; align-items:flex-start; gap:14px;
+  }
+  .highlight-icon { font-size:1.4rem; flex-shrink:0; }
+  .highlight-title { font-size:.8rem; font-weight:500; color:var(--text); margin-bottom:4px; }
+  .highlight-desc { font-size:.72rem; color:var(--muted); line-height:1.6; }
+
+  .about-visual { position:relative; }
+  .visual-main {
+    background: linear-gradient(135deg, var(--mid), var(--charcoal));
+    border: 1px solid rgba(201,168,76,.2);
+    padding:60px 50px; text-align:center; position:relative; overflow:hidden;
+  }
+  .visual-main::before {
+    content:'CGC';
+    position:absolute; bottom:-30px; right:-10px;
+    font-family:'Cormorant Garamond',serif;
+    font-size:10rem; color:rgba(201,168,76,.04); font-weight:300; line-height:1;
+  }
+  .visual-seal {
+    width:100px; height:100px; border-radius:50%;
+    border:2px solid var(--gold);
+    margin:0 auto 24px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cormorant Garamond',serif;
+    font-size:2rem; color:var(--gold);
+    background:rgba(201,168,76,.07);
+    position:relative; z-index:1;
+  }
+  .visual-college-name {
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.8rem; color:var(--text); position:relative; z-index:1;
+  }
+  .visual-tagline {
+    font-size:.7rem; letter-spacing:.25em; text-transform:uppercase;
+    color:var(--gold); margin-top:8px; position:relative; z-index:1;
+  }
+  .visual-gold-bar {
+    width:100%; height:2px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin:28px 0; position:relative; z-index:1;
+  }
+  .visual-mission {
+    font-size:.85rem; color:var(--muted); line-height:1.8;
+    font-style:italic; position:relative; z-index:1;
+  }
+  .visual-corner {
+    position:absolute; bottom:-20px; right:-20px;
+    width:110px; height:110px;
+    border:1px solid var(--gold);
+    background:linear-gradient(135deg, rgba(201,168,76,.15), transparent);
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:4px;
+  }
+  .visual-corner-num {
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.8rem; color:var(--gold); line-height:1;
+  }
+  .visual-corner-label { font-size:.55rem; letter-spacing:.15em; color:var(--muted); text-transform:uppercase; text-align:center; }
+
+  /* ── COURSES ── */
+  .courses-section { background:var(--charcoal); }
+  .courses-top {
+    display:flex; align-items:flex-end; justify-content:space-between;
+    margin-bottom:60px; flex-wrap:wrap; gap:20px;
+  }
+  .courses-grid {
+    display:grid; grid-template-columns:repeat(3,1fr);
+    gap:1.5px; background:rgba(201,168,76,.1);
+  }
+  .course-card {
+    background:var(--charcoal); padding:44px 36px;
+    position:relative; overflow:hidden; transition:background .4s;
+  }
+  .course-card:hover { background:rgba(201,168,76,.06); }
+  .course-card::after {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    transform:scaleX(0); transition:transform .4s; transform-origin:center;
+  }
+  .course-card:hover::after { transform:scaleX(1); }
+  .course-tag {
+    display:inline-block; padding:4px 12px;
+    border:1px solid rgba(201,168,76,.25); color:var(--gold);
+    font-size:.6rem; letter-spacing:.2em; text-transform:uppercase;
+    margin-bottom:20px;
+  }
+  .course-abbr {
+    font-family:'Cormorant Garamond',serif;
+    font-size:2.8rem; font-weight:300; color:var(--text);
+    margin-bottom:4px; line-height:1;
+  }
+  .course-full-name {
+    font-size:.72rem; color:var(--gold); letter-spacing:.08em;
+    text-transform:uppercase; margin-bottom:16px;
+  }
+  .course-desc {
+    font-size:.82rem; color:var(--muted); line-height:1.75;
+  }
+  .course-link {
+    display:inline-flex; align-items:center; gap:8px; margin-top:24px;
+    font-size:.68rem; letter-spacing:.15em; text-transform:uppercase;
+    color:var(--accent); text-decoration:none;
+    opacity:0; transform:translateY(8px); transition:.3s;
+  }
+  .course-card:hover .course-link { opacity:1; transform:translateY(0); }
+  .course-num-bg {
+    position:absolute; top:10px; right:20px;
+    font-family:'Cormorant Garamond',serif; font-size:5rem; font-weight:300;
+    color:rgba(255,255,255,.03); line-height:1; pointer-events:none;
+  }
+
+  /* ── FOUNDER ── */
+  .founder-section {
+    background:
+      radial-gradient(ellipse 70% 60% at 30% 50%, rgba(74,127,212,.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 70% at 80% 50%, rgba(201,168,76,.05) 0%, transparent 60%),
+      var(--dark);
+  }
+  .founder-wrap {
+    display:grid; grid-template-columns:1fr 1.5fr; gap:80px; align-items:center;
+  }
+  .founder-card {
+    border:1px solid rgba(201,168,76,.2);
+    background:var(--charcoal); padding:52px 44px; text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .founder-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .founder-avatar {
+    width:90px; height:90px; border-radius:50%;
+    border:2px solid var(--gold); margin:0 auto 20px;
+    background:linear-gradient(135deg, rgba(201,168,76,.2), rgba(74,127,212,.15));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cormorant Garamond',serif; font-size:2rem; color:var(--gold);
+  }
+  .founder-name {
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.6rem; color:var(--text); margin-bottom:6px;
+  }
+  .founder-title {
+    font-size:.65rem; letter-spacing:.25em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:24px;
+  }
+  .founder-card-divider { width:40px; height:1px; background:var(--gold); margin:0 auto 20px; }
+  .founder-card-quote {
+    font-size:.82rem; color:var(--muted); line-height:1.8; font-style:italic;
+  }
+  .founder-message .section-tag { margin-bottom:12px; }
+  .founder-message blockquote {
+    font-family:'Cormorant Garamond',serif;
+    font-size: clamp(1.6rem,3vw,2.6rem);
+    font-weight:300; font-style:italic; line-height:1.4;
+    color:var(--cream); margin:20px 0 32px; padding-left:24px;
+    border-left:2px solid var(--gold);
+  }
+  .founder-message p {
+    font-size:.88rem; color:var(--muted); line-height:1.9; margin-bottom:16px;
+  }
+
+  /* ── PILLARS ── */
+  .pillars-section { background:var(--charcoal); }
+  .pillars-grid {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1.5px;
+    background:rgba(201,168,76,.08); margin-top:60px;
+  }
+  .pillar {
+    background:var(--charcoal); padding:48px 40px;
+    position:relative; overflow:hidden;
+    transition:background .4s;
+  }
+  .pillar:hover { background: rgba(201,168,76,.04); }
+  .pillar-icon { font-size:1.8rem; margin-bottom:20px; }
+  .pillar-num {
+    position:absolute; top:16px; right:24px;
+    font-family:'Cormorant Garamond',serif;
+    font-size:4rem; color:rgba(201,168,76,.06); line-height:1;
+  }
+  .pillar-title {
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.35rem; color:var(--text); margin-bottom:12px;
+  }
+  .pillar-text { font-size:.82rem; color:var(--muted); line-height:1.85; }
+
+  /* ── QUOTE BANNER ── */
+  .quote-banner {
+    padding:140px 64px; text-align:center;
+    background:
+      radial-gradient(ellipse 60% 80% at 50% 50%, rgba(201,168,76,.06) 0%, transparent 70%),
+      var(--dark);
+    position:relative; overflow:hidden;
+  }
+  .quote-banner::before {
+    content:'"';
+    position:absolute; top:-40px; left:50%; transform:translateX(-50%);
+    font-family:'Cormorant Garamond',serif; font-size:20rem; line-height:1;
+    color:rgba(201,168,76,.04); pointer-events:none;
+  }
+  .quote-banner blockquote {
+    font-family:'Cormorant Garamond',serif;
+    font-size:clamp(1.6rem,3.5vw,3.2rem);
+    font-weight:300; font-style:italic; line-height:1.45;
+    max-width:820px; margin:0 auto 28px; color:var(--cream);
+    position:relative; z-index:1;
+  }
+  .quote-author {
+    font-size:.68rem; letter-spacing:.3em; text-transform:uppercase; color:var(--gold);
+    position:relative; z-index:1;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background:var(--charcoal);
+    border-top:1px solid rgba(201,168,76,.12);
+  }
+  .footer-main {
+    padding:64px;
+    display:grid; grid-template-columns:2fr 1fr 1fr; gap:60px;
+  }
+  .footer-brand-name {
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.4rem; color:var(--gold); margin-bottom:16px; letter-spacing:.06em;
+  }
+  .footer-brand-desc {
+    font-size:.82rem; color:var(--muted); line-height:1.8; max-width:320px;
+  }
+  .footer-col-title {
+    font-size:.65rem; letter-spacing:.25em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:20px;
+  }
+  .footer-links { list-style:none; display:flex; flex-direction:column; gap:10px; }
+  .footer-links a {
+    font-size:.82rem; color:var(--muted); text-decoration:none; transition:color .3s;
+  }
+  .footer-links a:hover { color:var(--text); }
+  .footer-bottom {
+    padding:20px 64px;
+    border-top:1px solid rgba(201,168,76,.08);
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px;
+  }
+  .footer-copy { font-size:.72rem; color:var(--muted); letter-spacing:.08em; }
+
+  /* ── ANIMATIONS ── */
+  .reveal {
+    opacity:0; transform:translateY(28px);
+    transition: opacity .9s ease, transform .9s ease;
+  }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+
+  @media(max-width:960px) {
+    nav { padding:18px 24px; }
+    .nav-links, .nav-cta { display:none; }
+    .hero { padding:0 24px 64px; }
+    .hero-badge { display:none; }
+    section { padding:72px 24px; }
+    .about-split { grid-template-columns:1fr; gap:48px; }
+    .stats { grid-template-columns:1fr 1fr; }
+    .stat-item + .stat-item { border-left:none; }
+    .stat-item:nth-child(2) { border-left:1px solid rgba(201,168,76,.1); }
+    .stat-item:nth-child(3) { border-top:1px solid rgba(201,168,76,.1); }
+    .stat-item:nth-child(4) { border-top:1px solid rgba(201,168,76,.1); border-left:1px solid rgba(201,168,76,.1); }
+    .courses-grid { grid-template-columns:1fr; }
+    .pillars-grid { grid-template-columns:1fr; }
+    .founder-wrap { grid-template-columns:1fr; gap:40px; }
+    .footer-main { grid-template-columns:1fr; gap:40px; }
+    .footer-bottom { flex-direction:column; align-items:flex-start; }
+    .hero-watermark { display:none; }
+    .about-highlights { grid-template-columns:1fr; }
+    .courses-top { flex-direction:column; align-items:flex-start; }
+    .visual-corner { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-emblem">CGC</div>
+    <div class="nav-name">
+      City Group of Colleges
+      <span>Excellence · Professionalism · Growth</span>
+    </div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#test.html">Home</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#courses">Courses</a></li>
+    <li><a href="#founder">Leadership</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <a href="#" class="nav-cta">Apply Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-dots"></div>
+  <div class="hero-badge">
+    <div class="hero-badge-inner">
+      <div class="hero-badge-year">CGC</div>
+      <div class="hero-badge-label">Est. 2000</div>
+    </div>
+  </div>
+  <div class="hero-watermark">CGC</div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">✦ City Group of Colleges · About Us</div>
+    <h1 class="hero-title">
+      Excellence<br>Through <em>Education,</em><br>Innovation &amp; <em>Integrity</em>
+    </h1>
+    <p class="hero-desc">
+      City Group of Colleges (CGC) is an educational institution that embodies the principles of excellence and professionalism — providing high-quality education across disciplines and shaping the leaders of tomorrow.
+    </p>
+    <div class="hero-actions">
+      <a href="#about" class="btn-primary">Discover CGC →</a>
+      <a href="#courses" class="btn-outline">Our Programmes</a>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="marquee-item">BCA <span class="marquee-sep">·</span></span>
+    <span class="marquee-item">MCA <span class="marquee-sep">·</span></span>
+    <span class="marquee-item">LLB — Law <span class="marquee-sep">·</span></span>
+    <span class="marquee-item">B.Com <span class="marquee-sep">·</span></span>
+    <span class="marquee-item">ITI <span class="marquee-sep">·</span></span>
+    <span class="marquee-item">Excellence · Professionalism <span class="marquee-sep">·</span></span>
+    <span class="marquee-item">City Group of Colleges <span class="marquee-sep">·</span></span>
+    <span class="marquee-item">BCA <span class="marquee-sep">·</span></span>
+    <span class="marquee-item">MCA <span class="marquee-sep">·</span></span>
+    <span class="marquee-item">LLB — Law <span class="marquee-sep">·</span></span>
+    <span class="marquee-item">B.Com <span class="marquee-sep">·</span></span>
+    <span class="marquee-item">ITI <span class="marquee-sep">·</span></span>
+    <span class="marquee-item">Excellence · Professionalism <span class="marquee-sep">·</span></span>
+    <span class="marquee-item">City Group of Colleges <span class="marquee-sep">·</span></span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-item reveal">
+    <div class="stat-num" data-target="25" data-suffix="+">25+</div>
+    <div class="stat-label">Years of Excellence</div>
+  </div>
+  <div class="stat-item reveal">
+    <div class="stat-num" data-target="10" data-suffix="K+">10K+</div>
+    <div class="stat-label">Alumni Network</div>
+  </div>
+  <div class="stat-item reveal">
+    <div class="stat-num" data-target="95" data-suffix="%">95%</div>
+    <div class="stat-label">Placement Rate</div>
+  </div>
+  <div class="stat-item reveal">
+    <div class="stat-num" data-target="100" data-suffix="+">100+</div>
+    <div class="stat-label">Expert Faculty</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-split">
+    <div class="about-text reveal">
+      <div class="section-tag">Who We Are</div>
+      <h2 class="section-title">A Legacy of <em>Academic</em> Excellence</h2>
+      <div class="gold-line"></div>
+      <p>City Group of Colleges (CGC) is an educational institution that embodies the principles of excellence and professionalism. We are committed to providing high-quality education across various disciplines — empowering students to reach their fullest potential.</p>
+      <p>CGC offers a wide range of undergraduate and postgraduate programmes, focused on the holistic development of students through innovative teaching methods, practical exposure, and an industry-aligned curriculum that keeps pace with emerging trends.</p>
+      <p>Our institution is more than a college — it is a community where curiosity is encouraged, talent is nurtured, and every student is prepared to make a meaningful impact in the world.</p>
+      <div class="about-highlights">
+        <div class="highlight-box">
+          <div class="highlight-icon">🎓</div>
+          <div>
+            <div class="highlight-title">Holistic Development</div>
+            <div class="highlight-desc">Academics, sports, culture & character — all under one roof.</div>
+          </div>
+        </div>
+        <div class="highlight-box">
+          <div class="highlight-icon">🏭</div>
+          <div>
+            <div class="highlight-title">Industry Aligned</div>
+            <div class="highlight-desc">Curriculum co-designed with industry leaders for real-world readiness.</div>
+          </div>
+        </div>
+        <div class="highlight-box">
+          <div class="highlight-icon">💡</div>
+          <div>
+            <div class="highlight-title">Innovative Teaching</div>
+            <div class="highlight-desc">Modern pedagogy, smart classrooms, and hands-on learning.</div>
+          </div>
+        </div>
+        <div class="highlight-box">
+          <div class="highlight-icon">🌐</div>
+          <div>
+            <div class="highlight-title">Global Perspective</div>
+            <div class="highlight-desc">Preparing students for a borderless, dynamic world of opportunities.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="about-visual reveal">
+      <div class="visual-main">
+        <div class="visual-seal">CGC</div>
+        <div class="visual-college-name">City Group of Colleges</div>
+        <div class="visual-tagline">Excellence · Professionalism · Growth</div>
+        <div class="visual-gold-bar"></div>
+        <div class="visual-mission">
+          "Aiming to provide high-quality education across various disciplines, fostering holistic development and building professionals for a dynamic world."
+        </div>
+      </div>
+      <div class="visual-corner">
+        <div class="visual-corner-num">A+</div>
+        <div class="visual-corner-label">Accredited<br>Institute</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COURSES -->
+<section id="courses" class="courses-section">
+  <div class="courses-top reveal">
+    <div>
+      <div class="section-tag">Academic Programmes</div>
+      <h2 class="section-title">Courses That <em>Define</em> Careers</h2>
+    </div>
+    <a href="#" class="btn-outline" style="white-space:nowrap">View All Programmes →</a>
+  </div>
+  <div class="courses-grid">
+
+    <div class="course-card reveal">
+      <div class="course-num-bg">01</div>
+      <div class="course-tag">Technology</div>
+      <div class="course-abbr">BCA</div>
+      <div class="course-full-name">Bachelor of Computer Applications</div>
+      <div class="course-desc">Master programming, databases, networking, and software development. Your gateway into the world of technology, built on a strong theoretical and practical foundation.</div>
+      <a href="#" class="course-link">Explore Programme →</a>
+    </div>
+
+    <div class="course-card reveal">
+      <div class="course-num-bg">02</div>
+      <div class="course-tag">Technology</div>
+      <div class="course-abbr">MCA</div>
+      <div class="course-full-name">Master of Computer Applications</div>
+      <div class="course-desc">Advanced computing, AI, cloud systems, and enterprise software design. Tailored for those ready to lead the digital transformation of tomorrow's industries.</div>
+      <a href="#" class="course-link">Explore Programme →</a>
+    </div>
+
+    <div class="course-card reveal">
+      <div class="course-num-bg">03</div>
+      <div class="course-tag">Law & Justice</div>
+      <div class="course-abbr">Law</div>
+      <div class="course-full-name">Bachelor of Laws (LLB)</div>
+      <div class="course-desc">Jurisprudence, constitutional law, corporate law, and litigation skills — shaped by experienced legal professionals and intensive moot court practice.</div>
+      <a href="#" class="course-link">Explore Programme →</a>
+    </div>
+
+    <div class="course-card reveal">
+      <div class="course-num-bg">04</div>
+      <div class="course-tag">Commerce</div>
+      <div class="course-abbr">B.Com</div>
+      <div class="course-full-name">Bachelor of Commerce</div>
+      <div class="course-desc">Accounting, taxation, finance, and business strategy — building the backbone of India's commerce ecosystem and developing financially astute professionals.</div>
+      <a href="#" class="course-link">Explore Programme →</a>
+    </div>
+
+    <div class="course-card reveal">
+      <div class="course-num-bg">05</div>
+      <div class="course-tag">Technical Training</div>
+      <div class="course-abbr">ITI</div>
+      <div class="course-full-name">Industrial Training Institute</div>
+      <div class="course-desc">Hands-on technical training in multiple trades. Our ITI programme bridges the skill gap with practical, employment-focused education aligned with industry needs.</div>
+      <a href="#" class="course-link">Explore Programme →</a>
+    </div>
+
+    <div class="course-card reveal" style="background:linear-gradient(135deg,rgba(201,168,76,.07),transparent);">
+      <div class="course-num-bg">+</div>
+      <div class="course-tag">And More</div>
+      <div class="course-abbr" style="color:var(--gold);">& More</div>
+      <div class="course-full-name">Expanding Every Year</div>
+      <div class="course-desc">Arts, Science, Polytechnic, and Certificate programmes. Our ever-growing portfolio ensures a clear pathway for every aspiration and every ambition.</div>
+      <a href="#" class="course-link">View All →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOUNDER / LEADERSHIP -->
+<section id="founder" class="founder-section">
+  <div class="founder-wrap">
+    <div class="founder-card reveal">
+      <div class="founder-avatar">MS</div>
+      <div class="founder-name">Dr. Mamta Shrivastava</div>
+      <div class="founder-title">Founder & Director — City Group of Colleges</div>
+      <div class="founder-card-divider"></div>
+      <div class="founder-card-quote">
+        "My vision for CGC has always been simple — to create an institution where every student, regardless of background, finds the tools, mentorship, and inspiration to achieve their highest potential."
+      </div>
+    </div>
+    <div class="founder-message reveal">
+      <div class="section-tag">A Word from Our Founder</div>
+      <h2 class="section-title">Leadership <em>Rooted</em> in Purpose</h2>
+      <div class="gold-line"></div>
+      <blockquote>
+        "Education is not merely a degree — it is the foundation upon which lives, careers, and communities are built."
+      </blockquote>
+      <p>Under the visionary leadership of Dr. Mamta Shrivastava, City Group of Colleges has grown from a dream into a thriving institution that touches thousands of lives every year. Her unwavering commitment to academic excellence, ethical values, and student welfare forms the cornerstone of everything CGC stands for.</p>
+      <p>Dr. Shrivastava believes in an education system that is dynamic, inclusive, and deeply connected with the demands of the real world — and that belief is reflected in every course, every faculty member, and every student who graduates from CGC.</p>
+      <a href="#" class="btn-primary" style="margin-top:12px">Our Leadership Team →</a>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section class="pillars-section">
+  <div class="reveal" style="text-align:center; max-width:600px; margin:0 auto 0;">
+    <div class="section-tag">Why Choose CGC</div>
+    <h2 class="section-title">Our Six <em>Pillars</em> of Excellence</h2>
+  </div>
+  <div class="pillars-grid">
+    <div class="pillar reveal">
+      <div class="pillar-num">01</div>
+      <div class="pillar-icon">👨‍🏫</div>
+      <div class="pillar-title">World-Class Faculty</div>
+      <div class="pillar-text">Our educators bring doctoral expertise, corporate experience, and genuine passion for mentorship — delivering learning that is both academically rigorous and personally transformative.</div>
+    </div>
+    <div class="pillar reveal">
+      <div class="pillar-num">02</div>
+      <div class="pillar-icon">🏭</div>
+      <div class="pillar-title">Industry-Aligned Curriculum</div>
+      <div class="pillar-text">Every programme is co-designed with industry experts, ensuring our graduates possess not just theoretical knowledge, but the exact practical skills the market demands.</div>
+    </div>
+    <div class="pillar reveal">
+      <div class="pillar-num">03</div>
+      <div class="pillar-icon">🌱</div>
+      <div class="pillar-title">Holistic Development</div>
+      <div class="pillar-text">Beyond academics, we nurture leadership, creativity, and character through sports, cultural activities, entrepreneurship cells, and community outreach programmes.</div>
+    </div>
+    <div class="pillar reveal">
+      <div class="pillar-num">04</div>
+      <div class="pillar-icon">🖥️</div>
+      <div class="pillar-title">Modern Infrastructure</div>
+      <div class="pillar-text">Smart classrooms, high-performance computing labs, a well-stocked library, and open collaborative spaces create the perfect environment for innovation and learning.</div>
+    </div>
+    <div class="pillar reveal">
+      <div class="pillar-num">05</div>
+      <div class="pillar-icon">💼</div>
+      <div class="pillar-title">Placement Excellence</div>
+      <div class="pillar-text">Our dedicated Placement Cell maintains relationships with hundreds of top recruiters, ensuring every graduating student walks into a career with confidence and clarity.</div>
+    </div>
+    <div class="pillar reveal">
+      <div class="pillar-num">06</div>
+      <div class="pillar-icon">🤝</div>
+      <div class="pillar-title">Inclusive Culture</div>
+      <div class="pillar-text">A diverse, welcoming campus where every student — regardless of background — finds belonging, support, and the opportunity to realise their full potential.</div>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE BANNER -->
+<div class="quote-banner reveal">
+  <blockquote>
+    At City Group of Colleges, we do not just build careers — we build character, confidence, and the conviction to lead.
+  </blockquote>
+  <div class="quote-author">— Dr. Mamta Shrivastava, Founder & Director, CGC</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-main">
+    <div>
+      <div class="footer-brand-name">City Group of Colleges</div>
+      <div class="footer-brand-desc">
+        An institution that embodies excellence and professionalism, providing high-quality education across disciplines and building the leaders of tomorrow.
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Programmes</div>
+      <ul class="footer-links">
+        <li><a href="#">BCA</a></li>
+        <li><a href="#">MCA</a></li>
+        <li><a href="#">LLB — Law</a></li>
+        <li><a href="#">B.Com</a></li>
+        <li><a href="#">ITI</a></li>
+        <li><a href="#">All Courses</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Quick Links</div>
+      <ul class="footer-links">
+        <li><a href="#">About CGC</a></li>
+        <li><a href="#">Our Faculty</a></li>
+        <li><a href="#">Admissions</a></li>
+        <li><a href="#">Placements</a></li>
+        <li><a href="#">Contact Us</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 City Group of Colleges · All Rights Reserved</div>
+    <div class="footer-copy">Designed with ❤️ for Excellence in Education</div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx=0, my=0, rx=0, ry=0;
+  document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+  function animCursor() {
+    cursor.style.left = mx+'px'; cursor.style.top = my+'px';
+    rx += (mx - rx) * .15; ry += (my - ry) * .15;
+    ring.style.left = rx+'px'; ring.style.top = ry+'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+  document.querySelectorAll('a, .course-card, .pillar, .stat-item').forEach(el => {
+    el.addEventListener('mouseenter',()=>{ cursor.style.width='18px'; cursor.style.height='18px'; });
+    el.addEventListener('mouseleave',()=>{ cursor.style.width='10px'; cursor.style.height='10px'; });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if(entry.isIntersecting) {
+        setTimeout(()=>entry.target.classList.add('visible'), i*70);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Animated counters
+  function easeOut(t){ return 1-Math.pow(1-t,3); }
+  function animNum(el, target, suffix){
+    let start; const dur=2000;
+    const tick = ts => {
+      if(!start) start=ts;
+      const p = Math.min((ts-start)/dur,1);
+      el.textContent = Math.floor(easeOut(p)*target)+suffix;
+      if(p<1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  const statsObs = new IntersectionObserver(entries=>{
+    if(entries[0].isIntersecting){
+      document.querySelectorAll('.stat-num').forEach(el=>{
+        animNum(el, +el.dataset.target, el.dataset.suffix);
+      });
+      statsObs.disconnect();
+    }
+  },{threshold:.4});
+  statsObs.observe(document.querySelector('.stats'));
+</script>
+</body>
+</html>

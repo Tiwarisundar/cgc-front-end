@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <link rel="icon" href="photo.svg" type="photo.svg" sizes="16x16">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>City Group of Colleges</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #ffc800;
+    overflow-x: hidden;
+  }
+
+  /* TOAST NOTIFICATION */
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    padding: 14px 28px; border-radius: 10px; color: white; font-weight: 700;
+    font-size: 15px; z-index: 999999; opacity: 0; transition: opacity 0.4s;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3); min-width: 280px; text-align: center;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  .toast.success { background: #118611; }
+  .toast.error   { background: #d00000; }
+  .toast.loading { background: #001a56; }
+
+  /* TOP BAR */
+  .top-bar {
+    background: #e8a800; color: white; font-size: 13px;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 15px; flex-wrap: wrap; gap: 6px;
+  }
+  .top-bar .left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .top-bar .left h4 { font-size: 13px; white-space: nowrap; }
+  .top-bar .left a { color: white; font-size: 20px; }
+  .top-bar .right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .top-bar .right div { font-size: 12px; }
+  .apply-btn {
+    background: #008d4c; color: white; padding: 5px 12px; border-radius: 6px;
+    font-weight: bold; cursor: pointer; text-decoration: none; font-size: 12px; white-space: nowrap;
+  }
+  .apply-btn:hover { background: #006632; }
+
+  /* NAVIGATION */
+  nav {
+    background: #fefefe; padding: 10px 20px; display: flex; align-items: center;
+    justify-content: space-between; position: relative; z-index: 200;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  nav .logo img { height: 55px; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; background: none; border: none; }
+  .hamburger span { display: block; width: 26px; height: 3px; background: #000c27; border-radius: 3px; transition: all 0.3s; }
+  .hamburger.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+  .nav-menu { list-style: none; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .nav-menu li { position: relative; }
+  .nav-menu li > a { text-decoration: none; color: #000c27; font-weight: 600; padding: 8px 8px; display: block; font-size: 13px; white-space: nowrap; }
+  .nav-menu li:hover > a { color: #ffab00; }
+  .nav-menu li ul.dropdown { position: absolute; top: 100%; left: 0; background: #d4e2fc; padding: 8px 0; border-radius: 5px; display: none; min-width: 160px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 9999; }
+  .nav-menu li:hover > ul.dropdown { display: block; }
+  .nav-menu li ul.dropdown li a { display: block; padding: 9px 14px; color: #000c27; font-weight: 500; font-size: 13px; transition: 0.2s; }
+  .nav-menu li ul.dropdown li a:hover { background: #ffab00; color: white; }
+  .nav-menu li ul.dropdown::before { content: ""; position: absolute; top: -8px; left: 0; width: 100%; height: 8px; }
+  .erp-btn { display: inline-block; background: linear-gradient(135deg, #189402, #189402); color: #000 !important; padding: 8px 14px; border-radius: 50px; text-decoration: none; font-weight: bold; font-size: 13px; transition: 0.3s; white-space: nowrap; }
+  .erp-btn:hover { transform: scale(1.05); box-shadow: 0 0 10px rgb(115,255,0); }
+
+  /* NOTICE BARS */
+  .notice-bar { background: #261f88; color: white; font-weight: 600; padding: 7px 0; font-size: 13px; overflow: hidden; white-space: nowrap; }
+  .notice-yellow { background: #ffc107; padding: 8px 0; overflow: hidden; white-space: nowrap; }
+  .notice-highlight { background: #d00000; color: white; font-weight: 700; padding: 8px 18px; border-radius: 20px; display: inline-block; font-size: 12px; }
+  .marquee-wrapper { overflow: hidden; width: 100%; }
+  .marquee-track { display: inline-flex; gap: 80px; white-space: nowrap; animation: marqueeScroll 25s linear infinite; }
+  .marquee-track span { display: inline-block; }
+  .marquee-wrapper:hover .marquee-track { animation-play-state: paused; }
+  @keyframes marqueeScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  /* HERO */
+  .hero {
+    position: relative; width: 100%; height: 100vh; min-height: 400px;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #000c27 0%, #001a56 50%, #0033a0 100%);
+  }
+  .bg-video { position: absolute; top: 50%; left: 50%; min-width: 50%; min-height: 50%; width: auto; height: auto; object-fit: cover; transform: translate(-50%, -50%); z-index: 0; }
+  .overlay { position: absolute; inset: 0; background: rgba(0,0,50,0.55); z-index: 1; }
+  .hero-content { position: relative; z-index: 2; color: white; text-align: center; padding: 20px 16px; max-width: 720px; width: 100%; }
+  .hero-badge { background: #ffc107; color: #000; padding: 5px 12px; font-weight: 600; font-size: 13px; border-radius: 15px; display: inline-block; margin-bottom: 10px; }
+  .hero-title-small { letter-spacing: 2px; color: #ffc107; font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+  .hero-title { font-size: clamp(28px, 7vw, 52px); font-weight: 800; text-shadow: 1px 1px 6px rgba(0,0,0,0.8); margin-bottom: 14px; line-height: 1.2; }
+  .hero-desc { font-size: clamp(13px, 3vw, 16px); margin-bottom: 22px; line-height: 1.55; text-shadow: 1px 1px 4px rgba(0,0,0,0.7); }
+  .hero-buttons { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .hero-buttons a { padding: 11px 22px; font-weight: 700; border-radius: 8px; border: none; cursor: pointer; font-size: 14px; transition: 0.3s; color: white; text-decoration: none; }
+  .btn-apply-hero { background-color: #ffc107; color: #000 !important; }
+  .btn-apply-hero:hover { background-color: #e6ac00; }
+  .btn-discover { background-color: rgba(255,255,255,0.25); border: 2px solid white; }
+  .btn-discover:hover { background-color: rgba(255,255,255,0.45); }
+
+  /* FLOATING */
+  .enquiry-btn { position: fixed; top: 50%; right: 0; transform: translateY(-50%); background: #118611; color: white; padding: 12px 8px; border-radius: 8px 0 0 8px; writing-mode: vertical-rl; text-orientation: mixed; z-index: 500; text-decoration: none; font-weight: 600; font-size: 13px; }
+  .wa-btn { position: fixed; bottom: 80px; right: 16px; background: #25D366; color: white; padding: 12px 16px; border-radius: 30px; text-decoration: none; font-weight: bold; z-index: 99999; font-size: 14px; }
+  .wa-btn:hover { background: #1ebe5d; }
+
+  /* CONTAINER */
+  .container { width: 92%; max-width: 1100px; margin: 30px auto; }
+
+  /* ADMISSION */
+  .admission-aid { background-color: #001a56; color: white; display: flex; gap: 20px; align-items: center; padding: 28px; margin-bottom: 50px; flex-wrap: wrap; border-radius: 10px; }
+  .admission-aid img { width: 100%; max-width: 280px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); flex-shrink: 0; }
+  .admission-content { flex: 1; min-width: 220px; }
+  .admission-content p { font-size: 14px; line-height: 1.65; margin-bottom: 18px; color: #ddd; }
+  .admission-content h2 { color: #ffcc00; margin-bottom: 10px; font-size: 22px; border: none; }
+  .btn-apply { background: #ffcc00; color: black; padding: 10px 22px; border: none; border-radius: 4px; font-weight: 600; cursor: pointer; transition: 0.3s; font-size: 14px; }
+  .btn-apply:hover { background: #e6b800; }
+
+  /* COURSES */
+  .courses-section { margin-bottom: 60px; background: linear-gradient(90deg, #ffcc00, #ff9900); padding: 22px; border-radius: 10px; overflow: hidden; }
+  .courses-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+  .courses-header h2 { background: #001a56; color: #fff; padding: 7px 14px; border-radius: 6px; font-size: 20px; border: none; }
+  .btn-view-all { background: #ff4d00; border: none; padding: 9px 16px; border-radius: 25px; color: #fff; font-weight: 700; cursor: pointer; font-size: 13px; transition: 0.3s; }
+  .btn-view-all:hover { background: #cc0000; }
+  .courses-track-wrapper { overflow: hidden; width: 100%; }
+  .courses-track-wrapper:hover .courses-track { animation-play-state: paused; }
+  .courses-track { display: flex; gap: 18px; width: max-content; animation: slideCards 30s linear infinite; }
+  @keyframes slideCards { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+  .course-card { background: white; width: 280px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); padding: 14px; flex-shrink: 0; transition: transform 0.3s, box-shadow 0.3s; }
+  .course-card:hover { transform: translateY(-6px); box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+  .course-card h3 { background: #001a56; color: white; padding: 9px 11px; border-radius: 6px; margin-bottom: 10px; font-size: 14px; }
+  .course-card p { font-size: 13px; color: #555; line-height: 1.5; }
+  .read-more { color: #f0ad00; font-weight: 700; font-size: 12px; margin-top: 10px; display: inline-block; text-decoration: none; }
+  .read-more:hover { text-decoration: underline; }
+  @media (max-width: 768px) {
+    .courses-track-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; }
+    .courses-track { animation: none !important; }
+    .course-card { width: 75vw; scroll-snap-align: start; }
+  }
+
+  /* FORMS */
+  .forms-section { display: flex; gap: 24px; margin-bottom: 60px; flex-wrap: wrap; }
+  .application-form, .contact-form { background: #001a56; padding: 22px; border-radius: 8px; color: white; flex: 1; min-width: 280px; }
+  .application-form h3, .contact-form h3 { margin-bottom: 14px; font-weight: 700; font-size: 18px; color: #f0ad00; }
+  .form-group { margin-bottom: 13px; }
+  label { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 600; }
+  select, input, textarea { width: 100%; padding: 8px 10px; border-radius: 4px; border: none; font-size: 13px; }
+  select { background: white; color: #000; }
+  input, textarea { background: #0a204b; color: white; border: 1px solid #f0ad00; resize: vertical; }
+  input::placeholder, textarea::placeholder { color: #aaa; }
+  button.submit-btn { background: #f0ad00; border: none; padding: 10px 20px; border-radius: 4px; color: #001a56; font-weight: 700; cursor: pointer; margin-top: 8px; width: 100%; font-size: 14px; transition: 0.3s; }
+  button.submit-btn:hover { background: #c89100; }
+  button.submit-btn:disabled { background: #888; cursor: not-allowed; }
+
+  /* CAMPUSES */
+  .campuses { background: linear-gradient(to right, #001a56, #0033a0); color: white; text-align: center; padding: 44px 16px; margin-bottom: 50px; border-radius: 10px; }
+  .campuses h2 { font-size: 26px; margin-bottom: 8px; color: #ffcc00; }
+  .campuses > p { color: #ddd; margin-bottom: 24px; font-size: 14px; }
+  .campus-list { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  .campus-link { text-decoration: none; }
+  .campus-item { background: white; border-radius: 10px; overflow: hidden; width: 150px; transition: 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.2); text-align: center; cursor: pointer; }
+  .campus-item img { width: 100%; height: 100px; object-fit: cover; display: block; }
+  .campus-item div { padding: 8px; color: #001a56; font-size: 13px; font-weight: 600; }
+  .campus-item:hover { transform: translateY(-8px) scale(1.04); box-shadow: 0 12px 25px rgba(0,0,0,0.35); }
+
+  /* SEARCH */
+  .search-section { background: url('niche.png') center/cover no-repeat; padding: 36px 16px; color: white; text-align: center; }
+  .search-section h2 { margin-bottom: 10px; font-size: 22px; color: #f0ad00; }
+  .search-section p { max-width: 580px; margin: 0 auto 20px; font-size: 14px; line-height: 1.5; }
+  .search-form { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; max-width: 700px; margin: 0 auto; }
+  .search-form input, .search-form select { padding: 9px; border-radius: 4px; border: none; font-size: 13px; width: 140px; max-width: 100%; }
+  .search-form button { background: #f0ad00; border: none; color: #001a56; font-weight: 700; cursor: pointer; padding: 9px 18px; border-radius: 5px; transition: 0.3s; font-size: 13px; }
+  .search-form button:hover { background: #c89100; }
+
+  /* SEARCH RESULTS */
+  .search-results { margin-top: 16px; display: none; }
+  .search-results .result-card { background: white; color: #001a56; padding: 10px 18px; border-radius: 8px; margin: 6px auto; max-width: 400px; font-weight: 600; font-size: 14px; }
+
+  /* MAP */
+  .map-wrap { display: flex; justify-content: center; margin: 20px 16px; }
+  .map-wrap iframe { width: 100%; max-width: 700px; height: 260px; border: 0; border-radius: 8px; }
+
+  /* FOOTER */
+  footer { background: #001a56; color: #f0ad00; text-align: center; padding: 24px 16px; font-weight: 600; font-size: 13px; line-height: 1.6; margin-top: 40px; }
+  .footer-copy { background: #001a56; color: #aaa; text-align: center; padding: 10px; font-size: 12px; }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    .top-bar { flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 12px; }
+    .top-bar .right { flex-wrap: wrap; gap: 8px; }
+    .hamburger { display: flex; }
+    .nav-menu { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: #fff; padding: 12px 0; box-shadow: 0 6px 20px rgba(0,0,0,0.12); z-index: 9999; gap: 0; }
+    .nav-menu.open { display: flex; }
+    .nav-menu li { width: 100%; border-bottom: 1px solid #f0f0f0; }
+    .nav-menu li > a { padding: 12px 18px; font-size: 14px; }
+    .nav-menu li ul.dropdown { position: static; display: none; box-shadow: none; background: #eef3ff; border-radius: 0; padding: 0; }
+    .nav-menu li.open-sub > ul.dropdown { display: block; }
+    .nav-menu li ul.dropdown li a { padding: 10px 28px; font-size: 13px; }
+    .erp-btn { display: none; }
+    .hero { height: 100svh; min-height: 460px; }
+    .hero-title { font-size: 26px; }
+    .hero-desc { font-size: 13px; }
+    .hero-buttons a { padding: 10px 18px; font-size: 13px; }
+    .admission-aid { flex-direction: column; text-align: center; }
+    .admission-aid img { max-width: 100%; margin: 0 auto; }
+    .forms-section { flex-direction: column; }
+    .application-form, .contact-form { min-width: unset; }
+    .campus-item { width: 130px; }
+    .campus-item img { height: 85px; }
+    .search-form { flex-direction: column; align-items: center; }
+    .search-form input, .search-form select, .search-form button { width: 88%; max-width: 320px; }
+    .enquiry-btn { font-size: 11px; padding: 10px 6px; }
+    .wa-btn { padding: 10px 14px; font-size: 13px; bottom: 70px; right: 12px; }
+  }
+  @media (max-width: 420px) {
+    .hero-title { font-size: 22px; }
+    .campus-item { width: 110px; }
+    .campus-item img { height: 70px; }
+    .campus-item div { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="left">
+    <h4>Follow us:</h4>
+    <a href="https://facebook.com/CityGroupOfColleges" target="_blank"><i class="fab fa-facebook-f"></i></a>
+    <a href="https://instagram.com/cgclucknow" target="_blank"><i class="fab fa-instagram"></i></a>
+    <a href="https://www.linkedin.com/school/city-college-of-management-tiwariganj" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+  </div>
+  <div class="right">
+    <div>📞 8177001081</div>
+    <div>✉️ info@cglko.com</div>
+    <a href="index1.html" class="apply-btn">Apply Now</a>
+  </div>
+</div>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="logo">
+    <img src="photo.svg" alt="City Group of Colleges Logo" />
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-menu" id="navMenu">
+    <li><a href="index.html">Home</a></li>
+    <li class="has-sub">
+      <a href="#">Campuses ▾</a>
+      <ul class="dropdown">
+        <li><a href="https://www.cgclko.com/campus/ansal">Ansal</a></li>
+        <li><a href="https://www.cgclko.com/campus/barabanki">Barabanki</a></li>
+        <li><a href="https://www.cgclko.com/campus/chinhat">Chinhat</a></li>
+        <li><a href="https://www.cgclko.com/campus/ratankhanda">Ratankhanda</a></li>
+        <li><a href="https://www.cgclko.com/campus/jankipuram">Jankipuram</a></li>
+      </ul>
+    </li>
+    <li><a href="https://www.cgclko.com/">Colleges</a></li>
+    <li><a href="test.html">About Us</a></li>
+    <li><a href="https://www.cgclko.com/placements">Placements</a></li>
+    <li class="has-sub">
+      <a href="#">For Students ▾</a>
+      <ul class="dropdown">
+        <li><a href="login.html">Student Login</a></li>
+        <li><a href="https://www.lkouniv.ac.in/">Results</a></li>
+      </ul>
+    </li>
+    <li><a href="#">Contact</a></li>
+    <li class="has-sub">
+      <a href="#">Application Procedure ▾</a>
+      <ul class="dropdown">
+        <li><a href="index1.html">How to Apply</a></li>
+        <li><a href="#">Documents Required</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="https://chinhat.cgclko.org/site/userlogin" target="_blank" class="erp-btn">ERP Login</a>
+    </li>
+  </ul>
+</nav>
+
+<!-- NOTICE BARS -->
+<div class="notice-bar">
+  <div class="marquee-wrapper">
+    <div class="marquee-track">
+      <span>Online Registration for Admission In U.G &amp; P.G Course (Session 2026-27) is started</span>
+      <span>Online Registration for Admission In U.G &amp; P.G Course (Session 2026-27) is started</span>
+      <span>Online Registration for Admission In U.G &amp; P.G Course (Session 2026-27) is started</span>
+      <span>Online Registration for Admission In U.G &amp; P.G Course (Session 2026-27) is started</span>
+    </div>
+  </div>
+</div>
+<div class="notice-yellow">
+  <div class="marquee-wrapper">
+    <div class="marquee-track">
+      <span><span class="notice-highlight">First Private Institute In Uttar Pradesh To Offer An LLM Program</span></span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+      <span><span class="notice-highlight">First Private Institute In Uttar Pradesh To Offer An LLM Program</span></span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+      <span><span class="notice-highlight">First Private Institute In Uttar Pradesh To Offer An LLM Program</span></span>
+      <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+      <span><span class="notice-highlight">First Private Institute In Uttar Pradesh To Offer An LLM Program</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <video autoplay muted loop playsinline class="bg-video">
+    <source src="video.mp4" type="video/mp4">
+  </video>
+  <div class="overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🎓 NAAC Accredited Institution</div>
+    <div class="hero-title-small">WELCOME TO CITY GROUP OF COLLEGES</div>
+    <h1 class="hero-title">Excellence In Education</h1>
+    <p class="hero-desc">
+      5 Campuses. 22 Colleges. 150,000+ Alumni. City Group of Colleges is one of Uttar Pradesh's leading educational institutions, offering 40+ UG &amp; PG programs across Law, Management, Nursing, Pharmacy, IT, and more.
+    </p>
+    <div class="hero-buttons">
+      <a href="index1.html" class="btn-apply-hero">Apply Now – 2026-27 →</a>
+      <a href="test.html" class="btn-discover">Discover More</a>
+    </div>
+  </div>
+</section>
+
+<!-- FLOATING -->
+<a href="index1.html" class="enquiry-btn">Enquire Now!</a>
+<a href="https://api.whatsapp.com/send/?phone=919452557825" target="_blank" class="wa-btn">
+  <i class="fab fa-whatsapp"></i> WhatsApp
+</a>
+
+<!-- MAIN CONTENT -->
+<main class="container">
+
+  <!-- Admission & Aid -->
+  <section class="admission-aid">
+    <img src="gru.jpg" alt="Group" onerror="this.style.background='#1a3a7a';this.alt='City Group of Colleges';" />
+    <div class="admission-content">
+      <h2>Admission &amp; Aid</h2>
+      <p>The City Group of Colleges adheres to fulfilling today's requirements and follows a merit-based admissions process. We provide various degree programs including Law, Business, Liberal arts, Agriculture, Pharmacy, Economics, Management, and more.</p>
+      <button class="btn-apply" onclick="location.href='index1.html'">Apply Now →</button>
+    </div>
+  </section>
+
+  <!-- Courses -->
+  <section class="courses-section">
+    <div class="courses-header">
+      <h2>Our Courses</h2>
+      <button class="btn-view-all">View All Courses →</button>
+    </div>
+    <div class="courses-track-wrapper">
+      <div class="courses-track">
+        <article class="course-card"><h3>BCA (Bachelor of Computer Applications)</h3><p>BCA is an undergraduate program focused on computer applications, programming, software development, and IT fundamentals.</p><a href="#" class="read-more">Read More →</a></article>
+        <article class="course-card"><h3>MCA (Master of Computer Applications)</h3><p>MCA is a postgraduate degree that provides advanced knowledge in software development, system design, and computer science.</p><a href="#" class="read-more">Read More →</a></article>
+        <article class="course-card"><h3>Diploma in Optometry</h3><p>The Diploma in Optometry program is a specialized course designed for training students in eye care and optometry.</p><a href="#" class="read-more">Read More →</a></article>
+        <article class="course-card"><h3>LLB (Bachelor of Laws)</h3><p>A professional law degree offering in-depth study of constitutional, corporate, and civil law through practical case work.</p><a href="#" class="read-more">Read More →</a></article>
+        <article class="course-card"><h3>LLM (Master of Laws)</h3><p>First private institute in UP to offer LLM — advanced postgraduate law program for legal professionals.</p><a href="#" class="read-more">Read More →</a></article>
+        <article class="course-card"><h3>Diploma in IT</h3><p>This diploma covers basic to advanced IT skills including computer fundamentals, networking, and programming basics.</p><a href="#" class="read-more">Read More →</a></article>
+        <!-- Duplicates for loop -->
+        <article class="course-card"><h3>BCA (Bachelor of Computer Applications)</h3><p>BCA is an undergraduate program focused on computer applications, programming, software development, and IT fundamentals.</p><a href="#" class="read-more">Read More →</a></article>
+        <article class="course-card"><h3>MCA (Master of Computer Applications)</h3><p>MCA is a postgraduate degree that provides advanced knowledge in software development, system design, and computer science.</p><a href="#" class="read-more">Read More →</a></article>
+        <article class="course-card"><h3>Diploma in Optometry</h3><p>The Diploma in Optometry program is a specialized course designed for training students in eye care and optometry.</p><a href="#" class="read-more">Read More →</a></article>
+        <article class="course-card"><h3>LLB (Bachelor of Laws)</h3><p>A professional law degree offering in-depth study of constitutional, corporate, and civil law through practical case work.</p><a href="#" class="read-more">Read More →</a></article>
+        <article class="course-card"><h3>LLM (Master of Laws)</h3><p>First private institute in UP to offer LLM — advanced postgraduate law program for legal professionals.</p><a href="#" class="read-more">Read More →</a></article>
+        <article class="course-card"><h3>Diploma in IT</h3><p>This diploma covers basic to advanced IT skills including computer fundamentals, networking, and programming basics.</p><a href="#" class="read-more">Read More →</a></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ✅ FORMS — Clean, No Duplicates, Backend Connected -->
+  <section class="forms-section">
+
+    <!-- Application Form -->
+    <form class="application-form" id="applicationForm">
+      <h3>Apply to City Group of Colleges</h3>
+      <div class="form-group">
+        <label>Student Name *</label>
+        <input type="text" id="app_name" placeholder="Enter student name" required />
+      </div>
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" id="app_email" placeholder="Enter email" required />
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="tel" id="app_phone" placeholder="Enter phone number" />
+      </div>
+      <div class="form-group">
+        <label>Choose Your Contact</label>
+        <select id="app_contact">
+          <option>Parent</option><option>Student</option><option>Guardian</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Enroll In Your College</label>
+        <select id="app_college">
+          <option>City Campus</option><option>Girls College</option><option>Technical Campus</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Your Application</label>
+        <select id="app_type">
+          <option>Fresh</option><option>Transfer</option><option>Re-admission</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Submit Your Application</label>
+        <select id="app_mode">
+          <option>Online</option><option>Offline</option>
+        </select>
+      </div>
+      <button type="submit" class="submit-btn" id="appBtn">Submit Application</button>
+    </form>
+
+    <!-- Contact Form -->
+    <form class="contact-form" id="contactForm">
+      <h3>Contact Us</h3>
+      <div class="form-group">
+        <label>Your Name *</label>
+        <input type="text" id="con_name" placeholder="Enter your name" required />
+      </div>
+      <div class="form-group">
+        <label>Your Email *</label>
+        <input type="email" id="con_email" placeholder="Enter your email" required />
+      </div>
+      <div class="form-group">
+        <label>Your Phone</label>
+        <input type="tel" id="con_phone" placeholder="Enter phone number" />
+      </div>
+      <div class="form-group">
+        <label>Your Message *</label>
+        <textarea rows="4" id="con_message" placeholder="Write your message..." required></textarea>
+      </div>
+      <button type="submit" class="submit-btn" id="conBtn">Send Message</button>
+    </form>
+
+  </section>
+
+  <!-- Campuses -->
+  <section class="campuses">
+    <h2>Our Campuses</h2>
+    <p>Explore our state-of-the-art campuses spread across multiple locations.</p>
+    <div class="campus-list">
+      <a href="https://www.cgclko.com/campus/ansal" class="campus-link">
+        <div class="campus-item">
+          <img src="ansal.png" alt="Ansal Campus" onerror="this.src='';this.style.cssText='width:100%;height:100px;background:#001a56;display:block;';" />
+          <div>ANSAL</div>
+        </div>
+      </a>
+      <a href="https://www.cgclko.com/campus/barabanki" class="campus-link">
+        <div class="campus-item">
+          <img src="bbk.png" alt="Barabanki Campus" onerror="this.src='';this.style.cssText='width:100%;height:100px;background:#001a56;display:block;';" />
+          <div>BARABANKI</div>
+        </div>
+      </a>
+      <a href="https://www.cgclko.com/campus/chinhat" class="campus-link">
+        <div class="campus-item">
+          <img id="chinhatImg" src="chin.png" alt="Chinhat Campus" onerror="this.onerror=null; tryNextChinhat(this);" />
+          <div>CHINHAT</div>
+        </div>
+      </a>
+      <a href="https://www.cgclko.com/campus/jankipuram" class="campus-link">
+        <div class="campus-item">
+          <img src="jkp.png" alt="Jankipuram Campus" onerror="this.src='';this.style.cssText='width:100%;height:100px;background:#001a56;display:block;';" />
+          <div>JANKIPURAM</div>
+        </div>
+      </a>
+      <a href="https://www.cgclko.com/campus/ratankhand" class="campus-link">
+        <div class="campus-item">
+          <img src="rt.png" alt="Ratankhand Campus" onerror="this.src='';this.style.cssText='width:100%;height:100px;background:#001a56;display:block;';" />
+          <div>RATANKHAND</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Search -->
+  <section class="search-section">
+    <h2>Search For Courses</h2>
+    <p>Our College Group offers a vast range of courses across different disciplines. Use our search tool to find your ideal program quickly.</p>
+    <form class="search-form" id="searchForm">
+      <input type="text" id="sch_name" placeholder="Your Name*" required />
+      <select id="sch_dept" required>
+        <option value="" disabled selected>Select Department</option>
+        <option>Law</option><option>Management</option><option>Nursing</option>
+        <option>Pharmacy</option><option>ITI</option>
+      </select>
+      <select id="sch_campus" required>
+        <option value="" disabled selected>Select Campus</option>
+        <option>City Campus</option><option>Girls College</option><option>Technical Campus</option>
+      </select>
+      <button type="submit">Search Courses</button>
+    </form>
+    <div class="search-results" id="searchResults"></div>
+  </section>
+
+</main>
+
+<!-- MAP -->
+<div class="map-wrap">
+  <iframe
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1739.7875408942743!2d81.05762310639228!3d26.892688986284664!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399958a729d9d80d%3A0x8904387c5ec9eb4b!2sCity%20Group%20of%20College%2C%20Lucknow!5e1!3m2!1sen!2sin!4v1775636735334!5m2!1sen!2sin"
+    loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+</div>
+
+<footer>
+  We are City Champs &amp; We are Different. Our College is leading and committed to strengthening the future, one of the premier educational institutions in Uttar Pradesh, who shape tomorrow's leaders.
+</footer>
+<div class="footer-copy">© 2026 City Group of Colleges. All rights reserved.</div>
+
+<!-- Chatbot -->
+<link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
+<script type="module">
+  import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+  createChat({ webhookUrl: 'https://sundaramtiwari.app.n8n.cloud/webhook/b143cb14-6397-4835-9d62-6c0d087b04db/chat' });
+</script>
+
+<script>
+  // ═══════════════════════════════════════════
+  //  ⚠️  CONFIG — URL YAHAN CHANGE KARO
+  //  Local testing  → 'http://localhost:3000'
+  //  Live (Render)  → 'https://cgc-backend-1-9b4b.onrender.com'
+  // ═══════════════════════════════════════════
+  const API_URL = 'http://localhost:3000';
+
+  // ═══════════════════════════════════════════
+  //  TOAST
+  // ═══════════════════════════════════════════
+  function showToast(msg, type = 'success', duration = 4000) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), duration);
+  }
+
+  // ═══════════════════════════════════════════
+  //  HAMBURGER MENU
+  // ═══════════════════════════════════════════
+  const hamburger = document.getElementById('hamburger');
+  const navMenu   = document.getElementById('navMenu');
+
+  hamburger.addEventListener('click', () => {
+    const isOpen = navMenu.classList.toggle('open');
+    hamburger.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', isOpen);
+  });
+
+  document.querySelectorAll('.nav-menu .has-sub > a').forEach(link => {
+    link.addEventListener('click', function(e) {
+      if (window.innerWidth <= 768) {
+        e.preventDefault();
+        this.parentElement.classList.toggle('open-sub');
+      }
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!navMenu.contains(e.target) && !hamburger.contains(e.target)) {
+      navMenu.classList.remove('open');
+      hamburger.classList.remove('open');
+    }
+  });
+
+  // ═══════════════════════════════════════════
+  //  CONTACT FORM → Backend
+  // ═══════════════════════════════════════════
+  document.getElementById('contactForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('conBtn');
+    btn.textContent = '⏳ Bhej raha hai...';
+    btn.disabled = true;
+    showToast('⏳ Message bheja ja raha hai...', 'loading', 30000);
+
+    try {
+      const res = await fetch(`${API_URL}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name:    document.getElementById('con_name').value.trim(),
+          email:   document.getElementById('con_email').value.trim(),
+          phone:   document.getElementById('con_phone').value.trim(),
+          message: document.getElementById('con_message').value.trim()
+        })
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        showToast('✅ Message bhej diya gaya! Hum jald reply karenge.', 'success');
+        this.reset();
+      } else {
+        showToast('❌ ' + (data.message || 'Kuch gadbad hui.'), 'error');
+      }
+    } catch (err) {
+      console.error('Contact error:', err);
+      showToast('❌ Server se connect nahi hua. Kya terminal mein server chal raha hai?', 'error');
+    } finally {
+      btn.textContent = 'Send Message';
+      btn.disabled = false;
+    }
+  });
+
+  // ═══════════════════════════════════════════
+  //  APPLICATION FORM → Backend
+  // ═══════════════════════════════════════════
+  document.getElementById('applicationForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('appBtn');
+    btn.textContent = '⏳ Submit ho raha hai...';
+    btn.disabled = true;
+    showToast('⏳ Application submit ho rahi hai...', 'loading', 30000);
+
+    try {
+      const res = await fetch(`${API_URL}/api/apply`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          student_name:     document.getElementById('app_name').value.trim(),
+          student_email:    document.getElementById('app_email').value.trim(),
+          student_phone:    document.getElementById('app_phone').value.trim(),
+          contact_type:     document.getElementById('app_contact').value,
+          college:          document.getElementById('app_college').value,
+          application_type: document.getElementById('app_type').value,
+          submission_mode:  document.getElementById('app_mode').value
+        })
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        showToast('🎓 Application submit ho gayi! Hum 2-3 din mein contact karenge.', 'success');
+        this.reset();
+      } else {
+        showToast('❌ ' + (data.message || 'Kuch gadbad hui.'), 'error');
+      }
+    } catch (err) {
+      console.error('Application error:', err);
+      showToast('❌ Server se connect nahi hua. Kya terminal mein server chal raha hai?', 'error');
+    } finally {
+      btn.textContent = 'Submit Application';
+      btn.disabled = false;
+    }
+  });
+
+  // ═══════════════════════════════════════════
+  //  SEARCH FORM → Backend
+  // ═══════════════════════════════════════════
+  document.getElementById('searchForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const resultsDiv = document.getElementById('searchResults');
+    resultsDiv.style.display = 'block';
+    resultsDiv.innerHTML = '<p style="color:white;font-weight:600">🔍 Search ho raha hai...</p>';
+
+    try {
+      const res = await fetch(`${API_URL}/api/search`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          department: document.getElementById('sch_dept').value,
+          campus:     document.getElementById('sch_campus').value
+        })
+      });
+
+      const data = await res.json();
+      if (data.success && data.courses.length > 0) {
+        resultsDiv.innerHTML = `
+          <p style="color:#ffcc00;font-weight:700;margin-bottom:10px">
+            📚 ${data.total} Courses mili — ${data.department}
+          </p>
+          ${data.courses.map(c => `<div class="result-card">✅ ${c}</div>`).join('')}
+        `;
+      } else {
+        resultsDiv.innerHTML = '<p style="color:#ffcc00">Koi course nahi mili. Alag department try karo.</p>';
+      }
+    } catch {
+      resultsDiv.innerHTML = '<p style="color:#ff6666">❌ Server se connect nahi hua.</p>';
+    }
+  });
+
+  // ═══════════════════════════════════════════
+  //  CHINHAT IMAGE FIX
+  // ═══════════════════════════════════════════
+  const chinhatVariants = [
+    'chin.png', 'chinh.png', 'Chinh.png', 'CHINH.png',
+    'chinhat.png', 'Chinhat.png', 'chinhat.jpg', 'chinh.jpg'
+  ];
+  let chinhatIndex = 1;
+
+  function tryNextChinhat(img) {
+    if (chinhatIndex < chinhatVariants.length) {
+      img.src = chinhatVariants[chinhatIndex++];
+    } else {
+      img.style.cssText = 'width:100%;height:100px;background:#001a56;display:block;';
+      img.removeAttribute('src');
+    }
+  }
+
+  // ═══════════════════════════════════════════
+  //  VIDEO AUTOPLAY FIX
+  // ═══════════════════════════════════════════
+  const video = document.querySelector('.bg-video');
+  if (video) {
+    video.play().catch(() => {
+      video.style.display = 'none';
+    });
+  }
+</script>
+</body>
+</html>

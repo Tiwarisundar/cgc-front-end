@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 220px;
+  background: #111;
+  color: white;
+  height: 100vh;
+  padding-top: 20px;
+  position: fixed;
+}
+
+.sidebar h2 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.sidebar a {
+  display: block;
+  padding: 12px 20px;
+  color: white;
+  text-decoration: none;
+}
+
+.sidebar a:hover {
+  background: #28a745;
+}
+
+/* MAIN */
+.main {
+  margin-left: 220px;
+  padding: 20px;
+  width: 100%;
+  background: #f2f2f2;
+  min-height: 100vh;
+}
+
+/* HEADER */
+.header {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+/* CARDS */
+.cards {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  flex: 1;
+  min-width: 200px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.card h3 {
+  margin: 0;
+}
+
+.logout {
+  background: red;
+  padding: 10px;
+  color: white;
+  border: none;
+  cursor: pointer;
+  margin-top: 20px;
+  width: 100%;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <h2>🎓 Student</h2>
+  <a href="#">Dashboard</a>
+  <a href="#">My Courses</a>
+  <a href="#">Results</a>
+  <a href="#">Settings</a>
+  <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h2 id="welcome"></h2>
+  </div>
+
+  <!-- CARDS -->
+  <div class="cards">
+    <div class="card">
+      <h3>📚 Courses</h3>
+      <p>5 Enrolled</p>
+    </div>
+
+    <div class="card">
+      <h3>📝 Assignments</h3>
+      <p>2 Pending</p>
+    </div>
+
+    <div class="card">
+      <h3>📊 Results</h3>
+      <p>85% Average</p>
+    </div>
+
+    <div class="card">
+      <h3>💬 Messages</h3>
+      <p>3 New</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// check login
+let user = localStorage.getItem("loggedInUser");
+
+if (!user) {
+  window.location.href = "login.html";
+}
+
+// show username
+document.getElementById("welcome").innerText = "Welcome, " + user + " 👋";
+
+// logout
+function logout() {
+  localStorage.removeItem("loggedInUser");
+  window.location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

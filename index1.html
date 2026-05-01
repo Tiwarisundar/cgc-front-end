@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Contact Form</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: #df8888;
+}
+
+.enquiry-form {
+  max-width: 500px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.submit-btn {
+  background: #007BFF;
+  color: white;
+  padding: 10px;
+  border: none;
+  cursor: pointer;
+}
+
+#status {
+  margin-top: 10px;
+  font-weight: bold;
+}
+</style>
+
+</head>
+
+<body>
+<!-- ✅ SheetDB Script -->
+<script src="https://sheetdb.io/s/f/6ybx6fj9mwnfk.js"></script>
+
+<script>
+const form = document.getElementById("form");
+const statusDiv = document.getElementById("status");
+
+form.addEventListener("submit", () => {
+  statusDiv.innerText = "Sending...";
+  setTimeout(() => {
+    statusDiv.innerText = "Message Sent Successfully!";
+    form.reset();
+  }, 1000);
+});
+</script>
+
+</body>
+</html>
